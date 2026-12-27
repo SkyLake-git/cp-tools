@@ -2,8 +2,9 @@ use arboard::Clipboard;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use std::fs::OpenOptions;
-use std::io::{IsTerminal, Write};
+use std::io::{ErrorKind, IsTerminal, Write};
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::{env, fs, io};
 
 pub fn is_directory<P: AsRef<Path>>(path: &P) -> bool {
@@ -45,7 +46,6 @@ pub fn copy_to_clipboard(text: &str) -> anyhow::Result<()> {
         }
     }
 
-    #[cfg(target_os = "linux")]
     if is_wsl() {
         if copy_via_clip_exe(text).is_ok() {
             return Ok(());
@@ -111,12 +111,10 @@ fn write_osc52(text: &str) -> std::io::Result<()> {
     stdout.flush()
 }
 
-#[cfg(target_os = "linux")]
 fn is_wsl() -> bool {
     env::var_os("WSL_DISTRO_NAME").is_some() || env::var_os("WSL_INTEROP").is_some()
 }
 
-#[cfg(target_os = "linux")]
 fn copy_via_clip_exe(text: &str) -> std::io::Result<()> {
     let mut child = match Command::new("clip.exe")
         .stdin(Stdio::piped())
