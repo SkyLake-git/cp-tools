@@ -1,3 +1,4 @@
+use crate::modern_log::status;
 use arboard::Clipboard;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -41,16 +42,19 @@ const OSC52_MAX_RAW_BYTES: usize = 125 * 1024;
 
 pub fn copy_to_clipboard(text: &str) -> anyhow::Result<()> {
     if supports_osc52() && text.len() <= OSC52_MAX_RAW_BYTES {
+        status("Attempting", "copy via osc52");
         if write_osc52(text).is_ok() {
             return Ok(());
         }
     }
 
     if is_wsl() {
+        status("Attempting", "copy via clip.exe");
         if copy_via_clip_exe(text).is_ok() {
             return Ok(());
         }
     }
+    status("Attempting", "copy via arboard");
 
     // 3. 最終フォールバック: arboard
     let mut clip = Clipboard::new()?;
@@ -140,7 +144,8 @@ fn copy_via_clip_exe(text: &str) -> std::io::Result<()> {
             buf.extend_from_slice(&u.to_le_bytes());
         }
         stdin.write_all(&buf)?;
-        child.wait()?;
     }
+
+    child.wait()?;
     Ok(())
 }
