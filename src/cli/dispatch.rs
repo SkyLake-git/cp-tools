@@ -12,9 +12,8 @@ use crate::tester::judge::TestResult;
 use crate::usecase::test::TestProgressEvent;
 use crate::usecase::workspace::Workspace;
 use crate::usecase::{start, submit, test, watch};
-use crate::utils::touch_files_relative;
+use crate::utils::{copy_to_clipboard, touch_files_relative};
 use anyhow::bail;
-use arboard::Clipboard;
 use indicatif::{ProgressBar, ProgressStyle};
 use owo_colors::OwoColorize;
 use std::cell::Cell;
@@ -175,8 +174,7 @@ pub fn dispatch_format(workspace: &Workspace, manual: bool) -> anyhow::Result<St
     if !manual {
         match &workspace.settings.format.out.method {
             FormatOutMethod::Clipboard => {
-                let mut clip = Clipboard::new()?;
-                clip.set_text(&arranged_source_code)?;
+                copy_to_clipboard(&arranged_source_code)?;
                 status("Succeeded".bright_green().bold(), "copied to clipboard")
             }
             FormatOutMethod::File => {
