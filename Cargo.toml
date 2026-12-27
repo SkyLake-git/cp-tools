@@ -3,6 +3,10 @@ name = "cp-tools"
 version = "0.1.0"
 edition = "2024"
 
+[profile.dev]
+debug = 0
+incremental = false
+
 [dependencies]
 anyhow = "1.0.104"
 arboard = { version = "3.7.0", default-features = false, features = ["wl-clipboard-rs", "wayland-data-control"] }
@@ -29,3 +33,4 @@ chrono = "0.4.45"
 supports-hyperlinks = "3.2.0"
 git2 = "0.21.0"
 dotenvy = "0.15.7"
+base64 = "0.23.1"

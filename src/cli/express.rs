@@ -5,7 +5,7 @@ use crate::def::testcase::{TestcaseResult, Token};
 use crate::modern_log::format_link;
 use crate::tester::judge::TestResult;
 use chrono::{Local, TimeZone};
-use dialoguer::console::{Alignment, pad_str};
+use dialoguer::console::{Alignment, pad_str, truncate_str};
 use owo_colors::OwoColorize;
 use unicode_width::UnicodeWidthStr;
 
@@ -111,7 +111,7 @@ pub fn print_submissions(submissions: &Vec<Submission>, limit: usize) {
 
         let content = vec![
             created,
-            submission.problem.clone(),
+            truncate_str(submission.problem.clone().as_str(), 27, "...").to_string(),
             if submission.progress_current.is_none()
                 && submission.result != TestResult::WaitingForJudge
             {
